@@ -1,0 +1,124 @@
+No,Part,System,Assembly stage,Material,Mass kg,Volume cm3,Length m,Width m,Height m,Description
+1,Forward fuselage,Fuselage,Skins and fairings,AlLi,309.02,114452.8,5.6,3.1,1.834,"Skin panel, 3 mm Al-Li, superelliptic sections"
+2,Centre fuselage,Fuselage,Skins and fairings,AlLi,464.25,171945.4,7.0,3.328,1.7,"Skin panel, 3 mm Al-Li, superelliptic sections"
+3,Aft fuselage,Fuselage,Skins and fairings,AlLi,224.43,83122.1,6.3,2.9,1.32,"Skin panel, 3 mm Al-Li, superelliptic sections"
+4,Frame F01,Fuselage,Primary structure,AlLi,21.75,8055.7,0.03,1.518,1.495,"Ring frame, 30 mm web, station x=4.0 m"
+5,Frame F02,Fuselage,Primary structure,AlLi,27.31,10116.5,0.03,2.027,1.682,"Ring frame, 30 mm web, station x=5.3 m"
+6,Frame F03,Fuselage,Primary structure,AlLi,31.44,11642.8,0.03,2.459,1.749,"Ring frame, 30 mm web, station x=6.7 m"
+7,Frame F04,Fuselage,Primary structure,AlLi,34.16,12653.5,0.03,2.819,1.704,"Ring frame, 30 mm web, station x=8.0 m"
+8,Frame F05,Fuselage,Primary structure,AlLi,36.14,13386.6,0.03,3.092,1.658,"Ring frame, 30 mm web, station x=9.4 m"
+9,Frame F06,Fuselage,Primary structure,AlLi,36.3,13445.0,0.03,3.159,1.611,"Ring frame, 30 mm web, station x=10.7 m"
+10,Frame F07,Fuselage,Primary structure,AlLi,36.46,13503.5,0.03,3.227,1.564,"Ring frame, 30 mm web, station x=12.1 m"
+11,Frame F08,Fuselage,Primary structure,AlLi,35.77,13247.0,0.03,3.212,1.496,"Ring frame, 30 mm web, station x=13.4 m"
+12,Frame F09,Fuselage,Primary structure,AlLi,33.38,12363.9,0.03,3.032,1.388,"Ring frame, 30 mm web, station x=14.8 m"
+13,Frame F10,Fuselage,Primary structure,AlLi,30.72,11377.4,0.03,2.818,1.279,"Ring frame, 30 mm web, station x=16.1 m"
+14,Frame F11,Fuselage,Primary structure,AlLi,25.76,9539.1,0.03,2.332,1.16,"Ring frame, 30 mm web, station x=17.5 m"
+15,Frame F12,Fuselage,Primary structure,AlLi,20.66,7650.4,0.03,1.829,1.031,"Ring frame, 30 mm web, station x=18.8 m"
+16,Frame F13,Fuselage,Primary structure,AlLi,15.05,5574.5,0.03,1.277,0.871,"Ring frame, 30 mm web, station x=20.2 m"
+17,Centre keel beam,Fuselage,Primary structure,Ti,533.77,547680.0,16.3,0.24,0.14,Titanium keel beam carrying the engine and gear loads
+18,Inlet fairing RH,Nacelle,Skins and fairings,AlLi,157.29,58256.1,4.5,1.36,1.512,"Nacelle skin, 3 mm Al-Li"
+19,Inlet fairing LH,Nacelle,Skins and fairings,AlLi,157.29,58256.1,4.5,1.36,1.512,"Nacelle skin, 3 mm Al-Li"
+20,Engine bay fairing RH,Nacelle,Skins and fairings,AlLi,303.66,112466.4,8.8,1.392,1.51,"Nacelle skin, 3 mm Al-Li"
+21,Engine bay fairing LH,Nacelle,Skins and fairings,AlLi,303.66,112466.4,8.8,1.392,1.51,"Nacelle skin, 3 mm Al-Li"
+22,Aft nacelle fairing RH,Nacelle,Skins and fairings,AlLi,52.59,19478.0,1.6,1.36,1.36,"Nacelle skin, 3 mm Al-Li"
+23,Aft nacelle fairing LH,Nacelle,Skins and fairings,AlLi,52.59,19478.0,1.6,1.36,1.36,"Nacelle skin, 3 mm Al-Li"
+24,Intake duct liner RH,Propulsion,Propulsion,CFRP,238.87,151185.5,10.15,1.214,1.492,"Composite duct liner, rectangular-to-round transition"
+25,Intake duct liner LH,Propulsion,Propulsion,CFRP,238.87,151185.5,10.15,1.214,1.492,"Composite duct liner, rectangular-to-round transition"
+26,Engine mount frame RH,Propulsion,Propulsion,Ti,79.0,17833.5,0.05,1.24,1.24,Titanium engine mount ring
+27,Engine mount frame LH,Propulsion,Propulsion,Ti,79.0,17833.5,0.05,1.24,1.24,Titanium engine mount ring
+28,Fan module RH,Propulsion,Propulsion,Ti,330.0,683091.2,0.8,1.059,1.059,Afterburning low-bypass turbofan module
+29,Fan module LH,Propulsion,Propulsion,Ti,330.0,683091.2,0.8,1.059,1.059,Afterburning low-bypass turbofan module
+30,Compressor module RH,Propulsion,Propulsion,Ti,363.0,694733.6,1.1,1.006,1.006,Afterburning low-bypass turbofan module
+31,Compressor module LH,Propulsion,Propulsion,Ti,363.0,694733.6,1.1,1.006,1.006,Afterburning low-bypass turbofan module
+32,Combustor RH,Propulsion,Propulsion,Ti,132.0,18883.0,0.6,0.847,0.847,Afterburning low-bypass turbofan module
+33,Combustor LH,Propulsion,Propulsion,Ti,132.0,18883.0,0.6,0.847,0.847,Afterburning low-bypass turbofan module
+34,Turbine module RH,Propulsion,Propulsion,Ti,231.0,16733.4,0.5,0.953,0.953,Afterburning low-bypass turbofan module
+35,Turbine module LH,Propulsion,Propulsion,Ti,231.0,16733.4,0.5,0.953,0.953,Afterburning low-bypass turbofan module
+36,Afterburner duct RH,Propulsion,Propulsion,Ti,231.0,55587.5,1.5,0.995,0.995,Afterburning low-bypass turbofan module
+37,Afterburner duct LH,Propulsion,Propulsion,Ti,231.0,55587.5,1.5,0.995,0.995,Afterburning low-bypass turbofan module
+38,Forward fuselage tank,Fuel,Internal systems,AlLi,90.0,5190980.0,5.0,1.661,1.015,"Integral fuel tank (bladder), 55 % of local section"
+39,Centre fuselage tank,Fuel,Internal systems,AlLi,90.0,8392915.8,6.4,1.83,0.929,"Integral fuel tank (bladder), 55 % of local section"
+40,Aft fuselage tank,Fuel,Internal systems,AlLi,90.0,1935451.2,2.8,1.536,0.711,"Integral fuel tank (bladder), 55 % of local section"
+41,Wing fuel tank RH,Fuel,Internal systems,AlLi,70.0,1073465.8,3.96,3.082,0.276,Integral wing tank between spars
+42,Wing fuel tank LH,Fuel,Internal systems,AlLi,70.0,1073465.8,3.96,3.082,0.276,Integral wing tank between spars
+43,Avionics bay A,Avionics,Internal systems,Alu,220.0,540000.0,0.9,1.0,0.6,Mission-computer and sensor racks
+44,Avionics bay B,Avionics,Internal systems,Alu,260.0,858000.0,1.2,1.1,0.65,Flight-control and power electronics
+45,Environmental control unit,Systems,Internal systems,Alu,90.0,221670.8,0.9,0.56,0.56,Air-cycle ECU
+46,Internal gun,Weapons,Internal systems,Steel,120.0,83600.0,1.9,0.22,0.2,30 mm revolver cannon
+47,Airframe gearbox + APU,Systems,Internal systems,Alu,110.0,210000.0,1.0,0.6,0.35,Engine-driven gearbox and APU
+48,Wing front spar RH,Wing,Primary structure,Ti,283.64,64026.8,4.217,5.1,0.322,Titanium spar web
+49,Wing front spar LH,Wing,Primary structure,Ti,283.64,64026.8,4.217,5.1,0.322,Titanium spar web
+50,Wing rear spar RH,Wing,Primary structure,Ti,168.21,37970.2,1.398,5.1,0.194,Titanium spar web
+51,Wing rear spar LH,Wing,Primary structure,Ti,168.21,37970.2,1.398,5.1,0.194,Titanium spar web
+52,Wing rib 1 RH,Wing,Primary structure,Alu,31.2,11144.1,3.473,0.012,0.307,"Machined rib, 12 mm"
+53,Wing rib 1 LH,Wing,Primary structure,Alu,31.2,11144.1,3.473,0.012,0.307,"Machined rib, 12 mm"
+54,Wing rib 2 RH,Wing,Primary structure,Alu,18.94,6762.7,2.703,0.012,0.239,"Machined rib, 12 mm"
+55,Wing rib 2 LH,Wing,Primary structure,Alu,18.94,6762.7,2.703,0.012,0.239,"Machined rib, 12 mm"
+56,Wing rib 3 RH,Wing,Primary structure,Alu,13.38,4779.7,2.298,0.012,0.199,"Machined rib, 12 mm"
+57,Wing rib 3 LH,Wing,Primary structure,Alu,13.38,4779.7,2.298,0.012,0.199,"Machined rib, 12 mm"
+58,Wing rib 4 RH,Wing,Primary structure,Alu,8.87,3169.0,1.893,0.012,0.16,"Machined rib, 12 mm"
+59,Wing rib 4 LH,Wing,Primary structure,Alu,8.87,3169.0,1.893,0.012,0.16,"Machined rib, 12 mm"
+60,Wing rib 5 RH,Wing,Primary structure,Alu,5.35,1911.1,1.488,0.012,0.123,"Machined rib, 12 mm"
+61,Wing rib 5 LH,Wing,Primary structure,Alu,5.35,1911.1,1.488,0.012,0.123,"Machined rib, 12 mm"
+62,Wing rib 6 RH,Wing,Primary structure,Alu,2.76,986.3,1.083,0.012,0.088,"Machined rib, 12 mm"
+63,Wing rib 6 LH,Wing,Primary structure,Alu,2.76,986.3,1.083,0.012,0.088,"Machined rib, 12 mm"
+64,Wing box skin RH,Wing,Wing and control surfaces,CFRP,190.37,120489.1,6.196,5.7,0.4,"Torsion box, CFRP skins"
+65,Wing box skin LH,Wing,Wing and control surfaces,CFRP,190.37,120489.1,6.196,5.7,0.4,"Torsion box, CFRP skins"
+66,"Wing leading edge, inboard RH",Wing,Wing and control surfaces,Ti,243.4,549437.6,4.955,3.66,0.356,"Fixed LE, Ti"
+67,"Wing leading edge, inboard LH",Wing,Wing and control surfaces,Ti,243.4,549437.6,4.955,3.66,0.356,"Fixed LE, Ti"
+68,Leading-edge slat RH,Wing,Wing and control surfaces,AlLi,28.08,69330.0,1.926,2.04,0.151,Manoeuvre slat
+69,Leading-edge slat LH,Wing,Wing and control surfaces,AlLi,28.08,69330.0,1.926,2.04,0.151,Manoeuvre slat
+70,"Trailing edge, fixed inboard RH",Wing,Wing and control surfaces,CFRP,39.03,164704.2,2.24,0.7,0.229,Fixed trailing edge
+71,"Trailing edge, fixed inboard LH",Wing,Wing and control surfaces,CFRP,39.03,164704.2,2.24,0.7,0.229,Fixed trailing edge
+72,Wing root fairing RH,Wing,Wing and control surfaces,Ti,83.39,188236.2,2.139,0.7,0.356,Wing-root leading-edge fairing
+73,Wing root fairing LH,Wing,Wing and control surfaces,Ti,83.39,188236.2,2.139,0.7,0.356,Wing-root leading-edge fairing
+74,Stabilator RH,Empennage,Empennage,CFRP,46.34,29326.7,3.4,2.7,0.136,All-moving horizontal tail
+75,Stabilator LH,Empennage,Empennage,CFRP,46.34,29326.7,3.4,2.7,0.136,All-moving horizontal tail
+76,Stabilator pivot RH,Empennage,Empennage,Steel,178.64,22902.2,0.18,0.9,0.18,Pivot spindle
+77,Stabilator pivot LH,Empennage,Empennage,Steel,178.64,22902.2,0.18,0.9,0.18,Pivot spindle
+78,Fin box RH,Empennage,Empennage,CFRP,58.78,37202.8,4.021,0.156,3.25,Vertical fin torsion box
+79,Fin box LH,Empennage,Empennage,CFRP,58.78,37202.8,4.021,0.156,3.25,Vertical fin torsion box
+80,Rudder RH,Empennage,Empennage,CFRP,24.21,102164.4,1.82,0.094,3.25,Rudder
+81,Rudder LH,Empennage,Empennage,CFRP,24.21,102164.4,1.82,0.094,3.25,Rudder
+82,Canard RH,Empennage,Empennage,CFRP,24.87,15740.0,2.2,2.2,0.088,All-moving foreplane
+83,Canard LH,Empennage,Empennage,CFRP,24.87,15740.0,2.2,2.2,0.088,All-moving foreplane
+84,Nose wheel,Landing gear,Landing gear,Steel,24.0,97716.1,0.72,0.24,0.72,Nose wheel and tyre
+85,Nose wheel,Landing gear,Landing gear,Steel,24.0,97716.1,0.72,0.24,0.72,Nose wheel and tyre
+86,Nose strut,Landing gear,Landing gear,Steel,70.0,21871.0,0.349,0.14,1.426,Oleo-pneumatic nose strut
+87,Nose gear door,Landing gear,Landing gear,CFRP,12.0,9600.0,0.8,0.6,0.02,Nose gear door
+88,Main wheel RH,Landing gear,Landing gear,Steel,60.0,275857.0,1.12,0.28,1.12,"Main wheel, brake and tyre"
+89,Main wheel LH,Landing gear,Landing gear,Steel,60.0,275857.0,1.12,0.28,1.12,"Main wheel, brake and tyre"
+90,Main strut RH,Landing gear,Landing gear,Steel,120.0,28145.5,0.17,0.17,1.24,Trailing-link main strut
+91,Main strut LH,Landing gear,Landing gear,Steel,120.0,28145.5,0.17,0.17,1.24,Trailing-link main strut
+92,Main gear door RH,Landing gear,Landing gear,CFRP,15.0,14000.0,1.0,0.7,0.02,Main gear door
+93,Main gear door LH,Landing gear,Landing gear,CFRP,15.0,14000.0,1.0,0.7,0.02,Main gear door
+94,Radome,Fuselage,Skins and fairings,Radome,98.53,51858.1,3.4,1.32,1.44,"Dielectric radome, 6 mm, Ogive shape"
+95,Radar antenna (flat array),Avionics,Internal systems,Alu,120.0,19809.8,0.217,0.542,0.459,"Fixed active electronically scanned array, tilted back"
+96,Canopy transparency,Cockpit,Canopy and cockpit,Glass,115.68,96395.9,6.594,0.858,0.752,"Stretched acrylic canopy, 8 mm"
+97,Canopy frame,Cockpit,Canopy and cockpit,Ti,40.0,6495.5,3.21,0.874,0.749,Canopy bow frames
+98,Ejection seat 1,Cockpit,Canopy and cockpit,Steel,95.0,40356.0,0.67,0.44,0.75,Zero-zero ejection seat
+99,Ejection seat 2,Cockpit,Canopy and cockpit,Steel,95.0,40356.0,0.67,0.44,0.75,Zero-zero ejection seat
+100,Instrument panel and HUD,Cockpit,Canopy and cockpit,Alu,55.0,15660.0,0.3,0.76,0.667,Display suite and head-up display
+101,2-D vectoring duct RH,Propulsion,Skins and fairings,Inc,95.0,44562.0,1.4,1.095,0.995,2-D thrust-vectoring nozzle part
+102,2-D vectoring duct LH,Propulsion,Skins and fairings,Inc,95.0,44562.0,1.4,1.095,0.995,2-D thrust-vectoring nozzle part
+103,Vectoring flaps RH,Propulsion,Skins and fairings,Inc,35.0,4702.6,0.5,0.945,0.667,2-D thrust-vectoring nozzle part
+104,Vectoring flaps LH,Propulsion,Skins and fairings,Inc,35.0,4702.6,0.5,0.945,0.667,2-D thrust-vectoring nozzle part
+105,Inlet ramp plates RH,Propulsion,Propulsion,Ti,108.0,871209.2,2.9,1.024,0.757,Three-ramp external-compression ramp
+106,Inlet ramp plates LH,Propulsion,Propulsion,Ti,108.0,871209.2,2.9,1.024,0.757,Three-ramp external-compression ramp
+107,"Wingtip, missile rail RH",Wing,Wing and control surfaces,CFRP,130.0,80271.6,3.324,0.525,0.25,Wingtip missile rail
+108,"Wingtip, missile rail LH",Wing,Wing and control surfaces,CFRP,130.0,80271.6,3.324,0.525,0.25,Wingtip missile rail
+109,"Fin tip, plain cap RH",Empennage,Empennage,CFRP,18.0,16733.6,1.814,0.062,0.25,Fin tip plain cap
+110,"Fin tip, plain cap LH",Empennage,Empennage,CFRP,18.0,16733.6,1.814,0.062,0.25,Fin tip plain cap
+111,"Tail cone, flush",Fuselage,Skins and fairings,AlLi,12.0,21387.0,0.98,0.202,0.202,Tail cone flush
+112,Flaperon RH,Wing,Wing and control surfaces,CFRP,68.68,289786.4,1.931,2.5,0.197,Inboard flaperon
+113,Flaperon LH,Wing,Wing and control surfaces,CFRP,68.68,289786.4,1.931,2.5,0.197,Inboard flaperon
+114,Aileron RH,Wing,Wing and control surfaces,CFRP,20.63,87044.4,1.097,2.5,0.109,Outboard aileron
+115,Aileron LH,Wing,Wing and control surfaces,CFRP,20.63,87044.4,1.097,2.5,0.109,Outboard aileron
+116,Pylon in RH,Stores,Stores and pylons,Ti,45.0,56100.0,1.7,0.1,0.4,Pylon on station in
+117,Pylon in LH,Stores,Stores and pylons,Ti,45.0,56100.0,1.7,0.1,0.4,Pylon on station in
+118,Guided bomb in RH,Stores,Stores and pylons,Steel,500.0,222410.0,2.35,0.76,0.76,Guided bomb on station in
+119,Guided bomb in LH,Stores,Stores and pylons,Steel,500.0,222410.0,2.35,0.76,0.76,Guided bomb on station in
+120,Pylon mid RH,Stores,Stores and pylons,Ti,45.0,56100.0,1.7,0.1,0.4,Pylon on station mid
+121,Pylon mid LH,Stores,Stores and pylons,Ti,45.0,56100.0,1.7,0.1,0.4,Pylon on station mid
+122,Medium-range AAM mid RH,Stores,Stores and pylons,Steel,190.0,91744.1,3.7,0.394,0.394,Medium-range AAM on station mid
+123,Medium-range AAM mid LH,Stores,Stores and pylons,Steel,190.0,91744.1,3.7,0.394,0.394,Medium-range AAM on station mid

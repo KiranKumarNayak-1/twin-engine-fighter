@@ -1,0 +1,9 @@
+numpy
+scipy
+matplotlib
+numba
+scikit-learn
+cadquery
+trimesh
+pytest
+playwright  # optional, only for screenshots

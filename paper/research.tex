@@ -1,0 +1,203 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{mathpazo}
+\usepackage[margin=2.4cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx,booktabs,amsmath,siunitx,array}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+\usepackage{setspace}
+\setstretch{1.08}
+\input{research_numbers.tex}
+\graphicspath{{../figures/research/}{../figures/}}
+\renewcommand{\arraystretch}{1.12}
+
+\title{\textbf{Verification, validation and uncertainty quantification of a screening-level multidisciplinary model for three twin-engine supersonic fighter configurations}}
+\author{Kiran Kumar Nayak\\[2pt]\small Department of Mechanical Engineering, Parala Maharaja Engineering College, Berhampur, Odisha, India}
+\date{December 2026\\[2pt]\small Working paper. Code, data and CAD: see Section~\ref{sec:repro}.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Conceptual aircraft design relies on fast, low-order models whose inputs are largely assumed. Published comparisons between configurations often do not say whether the differences they report are larger than the uncertainty of the models that produced them. This paper builds a transparent screening-level multidisciplinary model (Mach-cut wave drag, vortex-lattice aerodynamics with Trefftz-plane induced drag, a leading-edge-suction vortex-lift correction, a parametric afterburning turbofan with a shock-system inlet, mission-based sizing, flight performance, linear flight dynamics and wing-box structure) and applies it to three \emph{original} twin-engine supersonic fighter concepts: an air-superiority variant (TEF-A), a multirole strike variant (TEF-M) and a stealth-shaped variant (TEF-S). Each component is verified against analytic solutions or tabulated gas-dynamic values. Verification exposed a defect in the first implementation of the wave-drag solver: zero-padding of the slice-area distribution biased the supersonic wave drag low by \SHlegProdOne{} to \SHlegProdTwo{} on a Sears--Haack body, which an earlier check against the area distribution alone had not revealed. After correction the production grid reproduces the analytic Sears--Haack result within \SHProdOne{} at Mach~1 and \SHProdTwo{} at Mach~2. Two independent geometry kernels (a voxel model and a boundary-representation CAD model) agree on aircraft volume within \CADvolA{}, \CADvolM{} and \CADvolS{}. A Latin-hypercube Monte Carlo study (\Nsamp{} samples per aircraft, seven uncertain inputs) then asks which performance differences survive the model uncertainty. Differences in maximum Mach number, supercruise capability, sustained load factor and take-off roll between the multirole variant and the other two are unambiguous. The stealth-shaped variant exceeds the air-superiority variant in maximum Mach (\MmaxS{} vs.\ \MmaxA) and dry maximum Mach (\ScS{} vs.\ \ScA) with probability one, whereas their sustained load factors (\NusS{} and \NusA\,g) are statistically indistinguishable when model errors are independent. Wave-drag and thrust uncertainty dominate the speed metrics; thrust and mass dominate the turning metrics. The study does not predict the performance of a real aircraft; it quantifies how far screening-level conclusions can be trusted.
+\end{abstract}
+
+\section{Introduction}
+Conceptual design compares many configurations quickly, with low-order models and inputs taken from handbooks, statistics or intuition. The result is a table of numbers for each candidate, and the designer concludes that candidate X is faster or turns better than candidate Y. Two things are often not reported: whether each solver reproduces known solutions, and whether the gap between candidates exceeds the uncertainty of the assumptions that produced it \citep{oberkampf2010}. This matters most for supersonic fighters, whose performance depends on areas of physics that low-order models treat only roughly: area-rule wave drag \citep{whitcomb1956,jones1953}, separated vortex lift on slender wings \citep{polhamus1966}, installed engine thrust, and the interaction of relaxed static stability with the flight-control system \citep{nguyen1979,gilbert1976}.
+
+This paper makes three contributions.
+\begin{enumerate}
+\item A documented, open screening-level toolchain covering geometry, aerodynamics, propulsion, sizing, performance, stability and structure, built from published textbook and agency-report theory only.
+\item A verification and validation record for the aerodynamic and gas-dynamic components, including a defect found by that process and its correction (Section~\ref{sec:vv}).
+\item An uncertainty study of three configurations that answers a concrete question: \emph{which differences between the configurations are robust to the epistemic uncertainty of the model?} (Section~\ref{sec:uq}).
+\end{enumerate}
+The configurations are original concepts created for this study. They are not copies of any real aircraft and no manufacturer data were used. No experimental data exist for them; Section~\ref{sec:lim} states what that implies.
+
+\section{Background}
+\textbf{Wave drag and the area rule.} Whitcomb showed that near Mach~1 the zero-lift drag rise of a wing--body combination is governed mainly by the streamwise distribution of cross-sectional area \citep{whitcomb1956}. Jones extended the idea to supersonic speeds, where the relevant areas are cut by Mach planes inclined at the Mach angle \citep{jones1953}. For a body of revolution with given length and volume, the minimum-wave-drag shape is the Sears--Haack body \citep{sears1947,haack1941}, with $D/q = 128V^2/(\pi L^4)$. Harris correlated and extended wave-drag calculations for complete aircraft \citep{harris1964,harris1966}. The Mach-cut method used here is the numerical form of these theories.
+
+\textbf{Vortex lift.} Polhamus' leading-edge-suction analogy equates the normal force carried by the separated leading-edge vortex with the leading-edge suction that attached-flow theory would predict, giving $C_L = K_p\sin\alpha\cos^2\alpha + K_v\cos\alpha\sin^2\alpha$ \citep{polhamus1966}. For slender sharp-edged wings $K_v\to\pi$.
+
+\textbf{Relaxed stability.} NASA piloted simulations of a lightweight-fighter configuration with relaxed longitudinal static stability established that an unstable airframe can be flown acceptably with a suitable control system, and mapped departure and stall behaviour \citep{nguyen1979,gilbert1976}. The configurations here use a relaxed subsonic margin (about $-3\%$ MAC) that becomes positive supersonically.
+
+\textbf{Uncertainty in design models.} Following the verification-and-validation framework of Oberkampf and Roy \citep{oberkampf2010}, we separate \emph{verification} (does the code solve the equations correctly?) from \emph{validation} (do the equations represent the physics?), and treat uncertain inputs as epistemic, sampling them over bounded ranges rather than assigning probabilities to them. Latin hypercube sampling \citep{mckay1979} and rank-correlation sensitivities \citep{saltelli2008} are used.
+
+\section{The three configurations}
+Table~\ref{tab:nominal} lists the nominal results. TEF-A is a compact air-superiority fighter with a swept trapezoidal wing, leading-edge extensions and twin canted fins. TEF-M is a larger two-seat multirole aircraft with canards, thrust vectoring and external stores. TEF-S adds low-observable shaping (canted fins, chined superelliptic sections, and serrated nozzles in the CAD model) and a larger wing for supercruise. All use two mixed-flow afterburning low-bypass turbofans calibrated to sea-level afterburning thrust of 122, 142 and 155~kN. Geometry is defined parametrically by superelliptic fuselage and nacelle sections and thin NACA-00xx lifting surfaces. A single description feeds the aerodynamic voxel model, the vortex-lattice panels, the radar cross-section facets and a boundary-representation CAD model (Section~\ref{sec:cad}).
+
+\begin{table}[t]
+\centering\small
+\caption{Nominal results of the screening-level model (no uncertainty applied).}\label{tab:nominal}
+\begin{tabular}{lccc}
+\toprule & TEF-A & TEF-M & TEF-S \\ \midrule
+\input{table_nominal.tex}\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{fig01_layout.png}
+\caption{Layout of the three configurations (top, side and front views).}\label{fig:layout}
+\end{figure}
+
+\section{Methods}
+\subsection{Geometry and volume}
+Fuselage and nacelles are lofted through sections $|y/a|^n + |z/b|^n = 1$ with station-dependent $(y_c,z_c,a,b,n)$; wings and tails are sectioned thin surfaces with an NACA four-digit thickness distribution. Occupied volume is sampled on a voxel grid ($\Delta x=0.08$, $\Delta y=0.10$, $\Delta z=0.03$~m) for wave drag; wetted area is obtained from surface triangles not enclosed by other parts.
+
+\subsection{Wave drag by Mach cuts}
+For roll angle $\varphi$ the occupied volume is cut by planes $s = x - \beta(y\cos\varphi + z\sin\varphi)$, $\beta=\sqrt{M^2-1}$. The slice-area distribution $A(s)$ is the equivalent body, and with $s=\tfrac{\ell}{2}(1-\cos\theta)$, $A(\theta)=\sum_n A_n\sin n\theta$ the von K\'arm\'an integral reduces to
+\begin{equation}
+\frac{D_w}{q}=\frac{6\pi}{\ell^{2}}\sum_{n}n\,A_n^{2},
+\end{equation}
+averaged over $\varphi$ (12 angles). This form is exact only if the sampling interval $[0,\ell]$ coincides with the support of $A(s)$; Section~\ref{sec:bug} shows what happens otherwise. Below Mach~1 a Korn-type drag-divergence estimate \citep{raymer2018} is scaled so that it meets the Mach-cut value at $M=1$.
+
+\subsection{Lift and induced drag}
+A vortex-lattice method with horseshoe vortices and 3/4-chord control points gives lift-curve slope and neutral point; induced drag is evaluated in the Trefftz plane. The inviscid result is scaled to $K_{\mathrm{sub}}=1.25\max(K_{\mathrm{VLM}},1/(0.95\pi A\!R))$ to represent viscous, suction and trim losses; supersonically a linear-theory lift slope and induced-drag factor are used, blended between Mach~0.9 and 1.2. Post-separation lift uses the Polhamus form with an assumed $K_v$ of 2.8, 2.6 and 2.2 and a separation reduction above $12^\circ$.
+
+\subsection{Propulsion}
+A parametric mixed-flow afterburning turbofan cycle (component efficiencies from textbook values \citep{mattingly2002}) is limited by compressor-exit temperature and corrected flow, with MIL-E-5008B inlet recovery \citep{mile5008} or a three-ramp oblique-shock model with a terminal normal shock \citep{ames1135,anderson2003}. The cycle is calibrated to the stated sea-level thrust, so absolute thrust is an input, not a prediction.
+
+\subsection{Sizing, performance, stability and structure}
+Component weights follow Raymer-type equations \citep{raymer2018} with calibration factors; take-off mass is iterated against a design mission and checked on Mattingly-type constraint curves. Specific excess power, sustained turns, ceiling and take-off and landing distances follow from the drag model and installed thrust. Stability uses the vortex-lattice neutral point with a fuselage correction, semi-empirical derivatives, linear longitudinal and lateral modes, and an LQR pitch-rate/$\alpha$ stabiliser with actuator lag \citep{stevens2016}. A wing box is sized for bending under the vortex-lattice span load at 1.5 times the limit load.
+
+\subsection{CAD model}\label{sec:cad}
+Each aircraft is also modelled as an assembly of \CADnA, \CADnM{} and \CADnS{} separate solids in the default configuration (\CADNA, \CADNM{} and \CADNS{} including option alternatives): hollow skins, frames, spars, ribs, engine modules, ducts, tanks, seats, landing gear, pylons and stores, with eleven option slots (radome, antenna, canopy, nozzle, inlet ramps, wing and fin tips, tail cone, trailing-edge layout, gear and load-out). The CAD is a packaging and presentation model; it is not used for performance results except as an independent geometry check.
+
+\section{Verification and validation}\label{sec:vv}
+\subsection{Wave drag against the Sears--Haack body}\label{sec:bug}
+A Sears--Haack body ($L=12$~m, $r_{\max}=0.55$~m) was voxelised and its wave drag computed at Mach 1.0, 1.4 and 2.0 and compared with $128V^2/(\pi L^4)$, which is independent of Mach number in slender-body theory.
+
+The first implementation padded the slice-area distribution with 0.5~m of zeros on each side and smoothed it. It underpredicted the analytic value by \SHlegProdOne{} to \SHlegProdTwo{} on the production grid, and this error did \emph{not} shrink with grid refinement (\SHlegFineOne{} to \SHlegFineTwo{} on a 0.05~m grid). A direct test of the Fourier formula on the analytic area distribution located the cause: the result depends on the padding length (error $-2\%$, $-9\%$, $-16\%$, $-27\%$ for padding of 0.05, 0.25, 0.5 and 1~m), because the formula requires the interval to coincide with the body support. The earlier unit test used the analytic area distribution without padding and therefore passed. After correction (no padding, bins of 0.12~m) the errors are as in Fig.~\ref{fig:sh}: \SHProdOne{}, \SHProdMid{} and \SHProdTwo{} on the production grid, and within $\pm3\%$ on isotropic grids of 0.05~m. The residual positive bias at Mach~1 on the anisotropic production grid is attributed to voxel staircasing in the thin $z$ direction; it is carried into the uncertainty study as a $\pm15\%$ range on wave drag.
+
+The defect raised the aircraft supersonic wave drag by 10--12\% when corrected and reduced the dry maximum Mach of TEF-A from 1.51 to \ScA. All results in this paper use the corrected solver.
+
+\begin{figure}[t]\centering
+\includegraphics[width=.62\linewidth]{val_searshaack.pdf}
+\caption{Wave drag of a Sears--Haack body: numerical error relative to the analytic value, corrected solver (coloured) and the earlier padded implementation (grey), for three grids and three Mach numbers.}\label{fig:sh}
+\end{figure}
+
+\subsection{Area-rule invariance}
+Bodies with the same area distribution but different cross-sections (circular and elliptic with axis ratio 2) should have equal wave drag at Mach~1, where Mach cuts are normal planes. The computed ratio is \ARone{} at Mach~1 and \ARtwoh{} at Mach~2.5, consistent with the rule and with its supersonic limitation.
+
+\subsection{Vortex-lattice method against lifting-line theory}
+For elliptic planforms the Trefftz-plane Oswald factor should approach unity, and the lift slope should approach lifting-line theory $C_{L\alpha}=2\pi/(1+2/A\!R)$ at high aspect ratio. The lift slope is within \VLMclaTwelve{} at $A\!R=12$ and \VLMclaFour{} at $A\!R=4$, where lifting-line theory itself is known to overpredict. The Oswald factor falls from \VLMeCoarse{} on \VLMpanCoarse{} panels to \VLMeFine{} on \VLMpanFine{} panels (Fig.~\ref{fig:vlm}). The remaining 2\% excess indicates a modest discretisation error and is covered by the induced-drag uncertainty range.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{val_vlm.pdf}
+\caption{Vortex-lattice verification on elliptic wings.}\label{fig:vlm}
+\end{figure}
+
+\subsection{Gas dynamics}
+Normal-shock total-pressure ratios at Mach 1.5, 2 and 3 agree with tabulated values \citep{ames1135} within \ShockNormMax{} and oblique-shock angles for three Mach/deflection pairs within \ShockObMax{}$^\circ$.
+
+\subsection{Independent geometry kernels}
+The fused outer-mould-line solid of the CAD model and the voxel model used for aerodynamics are independent representations of the same description. Their volumes agree within \CADvolA{} (TEF-A), \CADvolM{} (TEF-M) and \CADvolS{} (TEF-S), and the CAD surface area is within 1--2\% of the wetted area used in the drag build-up (ratios \CADareaA, \CADareaM{} and \CADareaS).
+
+\subsection{Propulsion sanity checks and what is not validated}
+Across 24 operating points the overall efficiency stays between \EtaLo{} and \EtaHi{} with \EngViol{} violations of $0\le\eta_o\le0.5$. This is a consistency check, not validation: thrust is calibrated to an assumed value. No validation against flight or wind-tunnel data has been performed for the flight-dynamics model, the vortex-lift factors, the structural sizing or the radar cross-section; these are inputs or indicative estimates (Section~\ref{sec:lim}).
+
+\section{Uncertainty quantification}\label{sec:uq}
+\subsection{Design of the study}
+Seven inputs were treated as epistemic and sampled uniformly over bounded multiplicative ranges: friction and form drag ($\pm8\%$), wave drag ($\pm15\%$), induced-drag factor ($\pm12\%$), vortex-lift $K_v$ ($\pm15\%$), installed thrust and fuel flow ($\pm5\%$), flight mass ($\pm5\%$) and stores drag ($\pm20\%$). Latin hypercube sampling \citep{mckay1979} produced \Nsamp{} points per aircraft. Two scenarios were run: \emph{common-mode}, with identical draws for all three aircraft (a shared bias in the method), and \emph{independent}, with different draws (errors specific to each configuration). Seven performance metrics were evaluated for every draw. Sensitivities are Spearman rank correlations \citep{saltelli2008}.
+
+\subsection{Results}
+Table~\ref{tab:uq} gives nominal values and 5--95\% ranges (common-mode) and Fig.~\ref{fig:uqdist} the distributions. Table~\ref{tab:rank} gives the probability that one configuration outperforms another in the common-mode / independent scenarios (``better'' means higher, or shorter for take-off roll).
+
+\begin{table}[t]
+\centering\small
+\caption{Nominal value and 5--95\% range under parameter uncertainty (common-mode draws).}\label{tab:uq}
+\begin{tabular}{lccc}
+\toprule Metric & TEF-A & TEF-M & TEF-S \\ \midrule
+\input{table_uq.tex}\\
+\bottomrule\end{tabular}
+\end{table}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{uq_distributions.pdf}
+\caption{Distributions of the performance metrics under parameter uncertainty. Black ticks are nominal values.}\label{fig:uqdist}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Probability that the first-named configuration outperforms the second (common-mode / independent errors).}\label{tab:rank}
+\begin{tabular}{lccc}
+\toprule Metric & S over A & A over M & S over M \\ \midrule
+\input{table_rank.tex}\\
+\bottomrule\end{tabular}
+\end{table}
+
+Three findings follow.
+\begin{enumerate}
+\item \textbf{The multirole aircraft is clearly different.} TEF-M is outperformed by both others on every speed, turn and take-off metric in all samples. The conclusion does not depend on any uncertain input within the ranges studied.
+\item \textbf{TEF-S beats TEF-A on speed.} Maximum Mach and dry maximum Mach are higher for TEF-S in all samples in both scenarios; the stealth-shaped concept's larger wing and engines outweigh its extra wetted area.
+\item \textbf{Turning performance of TEF-S and TEF-A cannot be separated.} Their nominal sustained load factors differ by about 2\% (\NusS{} against \NusA\,g). If model errors are common to both aircraft, TEF-A is ahead; if errors are independent, the probability that TEF-S is ahead is about 0.4. A conclusion about which turns better is therefore not supported by this model.
+\end{enumerate}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{uq_sensitivity.pdf}
+\caption{Spearman rank correlation between each uncertain input and each metric.}\label{fig:sens}
+\end{figure}
+
+Fig.~\ref{fig:sens} shows what drives each metric. Maximum Mach and supercruise are most sensitive to wave drag, friction drag and thrust; sustained load factor and turn rate to induced drag, thrust and mass; take-off roll to mass and thrust. Vortex-lift $K_v$ has little effect on any of these metrics because sustained turns are limited by excess power rather than by maximum lift. Dry maximum Mach of TEF-A is the most uncertain metric (nominal \ScA{}, 5--95\% range roughly 1.0--1.6): it sits at a point where small changes in wave drag or thrust decide whether it is supersonic at all.
+
+\section{Discussion and limitations}\label{sec:lim}
+\textbf{What the study supports.} The nominal rankings that are robust to the parameter ranges used are those between the strike variant and the other two, and the speed advantage of the stealth-shaped variant. The study supports using the toolchain for relative comparison of configurations in the same family.
+
+\textbf{What it does not support.} The uncertainty ranges are parametric. They do not cover \emph{model-form} uncertainty, such as the absence of viscous interference between the nacelles and fuselage, linear supercruise lift theory, or the structure of the empirical weight equations. Absolute values are not validated: the nominal dry maximum Mach of TEF-S (\ScS) and the ceilings near 20~km are optimistic for a real aircraft of this class. Thrust is an assumed calibration. The flight-dynamics model, the vortex-lift factors and the radar cross-section (physical optics with no cavities, shadowing or edge diffraction) are unvalidated and the latter in particular does not demonstrate low observability. The wave-drag solver depends on grid anisotropy at the 5\% level. No experimental data exist for these configurations; the same method applied to a configuration with published data (for example a wing--body model with wind-tunnel area-rule results) would be the natural next validation. Euler or RANS calculations of the wing--body--nacelle assembly would test the interference assumptions.
+
+\textbf{Process lesson.} The wave-drag defect survived the original unit test because that test exercised the Fourier formula on an analytic input rather than the full voxel-to-drag pipeline. Verification of every stage, on cases with a known answer and including grid and parameter sweeps, is what exposed it.
+
+\section{Conclusions}
+A verified screening-level model of three twin-engine supersonic fighter concepts shows that the strike variant is distinctly slower, less manoeuvrable and takes longer to launch than the other two, that the stealth-shaped variant is robustly faster than the air-superiority variant, and that the two cannot be ranked on sustained turning with this model. Verification corrected an 11--17\% bias in supersonic wave drag. The method of reporting probabilities of outperformance together with sensitivities, rather than single nominal numbers, is transferable to other conceptual-design studies.
+
+\section*{Reproducibility}\label{sec:repro}
+All code, data, figures, CAD files (STEP, STL, GLB), the bill of materials and this paper's source are in the accompanying repository. Commands: \texttt{scripts/run\_all.py} (analysis), \texttt{scripts/validate.py} (verification), \texttt{scripts/uq.py} and \texttt{scripts/uq\_analyze.py} (uncertainty), \texttt{scripts/build\_cad.py} (CAD), \texttt{scripts/make\_research\_tex.py} (numbers in this paper). The interactive website presents the analysis and a CAD assembly viewer.
+
+\section*{Declaration on the use of AI assistance}
+The software, analyses and the first draft of this manuscript were produced with the assistance of an AI system (Claude, Anthropic). The author is responsible for the content and should satisfy themselves that every statement, number and reference is correct before submission, and should follow the AI-use rules of the receiving institution.
+
+\bibliographystyle{unsrtnat}
+\begin{thebibliography}{99}
+\bibitem[Whitcomb(1956)]{whitcomb1956} R.~T. Whitcomb. A study of the zero-lift drag-rise characteristics of wing-body combinations near the speed of sound. NACA Report 1273, 1956.
+\bibitem[Jones(1953)]{jones1953} R.~T. Jones. Theory of wing-body drag at supersonic speeds. NACA RM A53H18a, 1953.
+\bibitem[Sears(1947)]{sears1947} W.~R. Sears. On projectiles of minimum wave drag. \emph{Quarterly of Applied Mathematics}, 4(4):361--366, 1947.
+\bibitem[Haack(1941)]{haack1941} W.~Haack. Geschossformen kleinsten Wellenwiderstandes. Bericht 139 der Lilienthal-Gesellschaft, 1941.
+\bibitem[Harris(1964)]{harris1964} R.~V. Harris Jr. An analysis and correlation of aircraft wave drag. NASA TM X-947, 1964.
+\bibitem[Harris(1966)]{harris1966} R.~V. Harris Jr. A numerical technique for analysis of wave drag at lifting conditions. NASA TN D-3586, 1966.
+\bibitem[Polhamus(1966)]{polhamus1966} E.~C. Polhamus. A concept of the vortex lift of sharp-edge delta wings based on a leading-edge-suction analogy. NASA TN D-3767, 1966.
+\bibitem[Nguyen et~al.(1979)]{nguyen1979} L.~T. Nguyen, M.~E. Ogburn, W.~P. Gilbert, K.~S. Kibler, P.~W. Brown, and P.~L. Deal. Simulator study of stall/post-stall characteristics of a fighter airplane with relaxed longitudinal static stability. NASA TP-1538, 1979.
+\bibitem[Gilbert et~al.(1976)]{gilbert1976} W.~P. Gilbert, L.~T. Nguyen, and R.~W. Van~Gunst. Simulator study of the effectiveness of an automatic control system designed to improve the high-angle-of-attack characteristics of a fighter airplane. NASA TN D-8176, 1976.
+\bibitem[Ames Research Staff(1953)]{ames1135} Ames Research Staff. Equations, tables, and charts for compressible flow. NACA Report 1135, 1953.
+\bibitem[Anderson(2003)]{anderson2003} J.~D. Anderson. \emph{Modern Compressible Flow}. McGraw-Hill, 3rd edition, 2003.
+\bibitem[Raymer(2018)]{raymer2018} D.~P. Raymer. \emph{Aircraft Design: A Conceptual Approach}. AIAA, 6th edition, 2018.
+\bibitem[Mattingly et~al.(2002)]{mattingly2002} J.~D. Mattingly, W.~H. Heiser, and D.~T. Pratt. \emph{Aircraft Engine Design}. AIAA, 2nd edition, 2002.
+\bibitem[Stevens et~al.(2016)]{stevens2016} B.~L. Stevens, F.~L. Lewis, and E.~N. Johnson. \emph{Aircraft Control and Simulation}. Wiley, 3rd edition, 2016.
+\bibitem[Oberkampf and Roy(2010)]{oberkampf2010} W.~L. Oberkampf and C.~J. Roy. \emph{Verification and Validation in Scientific Computing}. Cambridge University Press, 2010.
+\bibitem[McKay et~al.(1979)]{mckay1979} M.~D. McKay, R.~J. Beckman, and W.~J. Conover. A comparison of three methods for selecting values of input variables in the analysis of output from a computer code. \emph{Technometrics}, 21(2):239--245, 1979.
+\bibitem[Saltelli et~al.(2008)]{saltelli2008} A.~Saltelli et~al. \emph{Global Sensitivity Analysis: The Primer}. Wiley, 2008.
+\bibitem[MIL-E-5008B(1959)]{mile5008} Military Specification MIL-E-5008B. Engines, aircraft, turbojet, model specification for. U.S.\ Department of Defense, 1959.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,22 @@
+{
+ "A": {
+  "code": "A",
+  "n_default": 118,
+  "n_total": 181,
+  "mass": 11269.271695954856,
+  "xcg": 12.76577044719407,
+  "defaults": {
+   "radome": "ogive",
+   "antenna": "mech_dish",
+   "canopy": "bubble",
+   "nozzle": "axisym",
+   "inlet": "ramp3",
+   "wingtip": "plain",
+   "fintip": "plain",
+   "tailcone": "stinger",
+   "wing_te": "conventional",
+   "gear": "standard",
+   "loadout": "air_to_air"
+  }
+ }
+}

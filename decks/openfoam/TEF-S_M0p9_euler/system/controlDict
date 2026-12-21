@@ -1,0 +1,21 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application rhoCentralFoam;
+startFrom startTime; startTime 0; stopAt endTime; endTime 0.05;
+deltaT 1e-6; writeControl adjustableRunTime; writeInterval 0.005;
+adjustTimeStep yes; maxCo 0.2; maxDeltaT 1;
+writeFormat ascii; timeFormat general; timePrecision 6;
+functions
+{
+    forces
+    {
+        type forces; libs (forces); patches (aircraft); rho rhoInf; rhoInf 0.7361; CofR (10.2 0 0);
+        writeControl timeStep; writeInterval 20;
+    }
+}

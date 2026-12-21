@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Project Assistant: calculate and ask about the study</title><style>
+:root{--ink:#1b1f24;--mut:#5a6470;--line:#dfe3e8;--acc:#0b3d91;--soft:#f5f7fa}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 system-ui,sans-serif}
+header.top{border-bottom:1px solid var(--line);position:sticky;top:0;background:#fffe;z-index:5}
+nav{max-width:860px;margin:auto;padding:12px 24px;display:flex;gap:20px;flex-wrap:wrap;font-size:14px}nav a{color:var(--mut);text-decoration:none}nav a:hover{color:var(--acc)}nav b{color:var(--ink);margin-right:auto}
+main{max-width:860px;margin:auto;padding:0 24px 40px}h1{font:600 1.7rem Georgia,serif;margin:36px 0 6px}
+.note{background:#fff8e6;border:1px solid #e0b252;border-radius:6px;padding:8px 14px;font-size:14px;margin:12px 0}
+#log{min-height:260px;max-height:58vh;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:14px;margin:14px 0;background:var(--soft)}
+.m{margin:10px 0;display:flex}.m.u{justify-content:flex-end}.b{max-width:88%;padding:9px 13px;border-radius:10px;white-space:pre-wrap;word-wrap:break-word}
+.u .b{background:var(--acc);color:#fff}.a .b{background:#fff;border:1px solid var(--line)}
+.src{display:block;font-size:12.5px;color:var(--mut);margin-top:6px}.src a{color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.chips button{font:13px system-ui;padding:6px 11px;border:1px solid var(--line);border-radius:16px;background:#fff;cursor:pointer;color:var(--acc)}.chips button:hover{border-color:var(--acc)}
+form{display:flex;gap:8px}input{flex:1;font:16px system-ui;padding:11px 13px;border:1px solid #aab;border-radius:8px}button.go{font:600 15px system-ui;padding:0 20px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
+</style></head><body>
+<header class="top"><nav><b>Project assistant</b><a href="index.html">Research portal</a><a href="learn.html">Learning hub</a><a href="assembly.html">CAD assembly studio</a><a href="parts.html">Parts database</a></nav></header>
+<main><h1>Project assistant</h1>
+<p>Ask about the three fighter concepts (TEF-A, TEF-M, TEF-S), their parts, the methods, results and limits, or give it a calculation.</p>
+<div class="note">This is <b>not</b> an AI language model. It runs entirely in your browser, with no server. It answers from this project's own files and runs the same tested formulas as the learning hub. If it cannot find something, it says so instead of guessing.</div>
+<div id="log" aria-live="polite"></div>
+<div class="chips" id="chips"></div>
+<form id="f"><input id="q" autocomplete="off" placeholder="e.g. oblique shock Mach 2 wedge 10 degrees" aria-label="Question"><button class="go">Ask</button></form></main>
+<script src="learn_core.js"></script><script src="assistant_core.js"></script><script>
+const log=document.getElementById('log'),q=document.getElementById('q');let ctx=null;
+const SUG=['oblique shock Mach 2 wedge 10 degrees','ISA at 11 km Mach 0.9','max Mach of TEF-S','heaviest parts of TEF-A','material of forward fuselage in TEF-A','compare wing loading','ideal turbojet Mach 0.9 5 km pressure ratio 12 T4 1600','what does the MDO study show','why did the wave drag bug happen','what are the limits of this study','how do I upload to GitHub','convert 500 kt to m/s'];
+function add(cls,text,res){const m=document.createElement('div');m.className='m '+cls;const b=document.createElement('div');b.className='b';b.textContent=text;
+ if(res&&res.source){const s=document.createElement('span');s.className='src';const a=document.createElement('a');a.href=res.source;a.textContent='Source: '+res.source;s.appendChild(a);
+  (res.related||[]).forEach(r=>{s.appendChild(document.createTextNode(' · Related: '));const x=document.createElement('a');x.href=r.link;x.textContent=r.title;s.appendChild(x)});b.appendChild(s)}
+ m.appendChild(b);log.appendChild(m);log.scrollTop=log.scrollHeight}
+function ask(t){if(!t.trim())return;add('u',t);if(!ctx){add('a','Still loading the project data, try again in a moment.');return}
+ const r=TEFA.answer(t,ctx);add('a',(r.title?r.title+'\n':'')+r.text+(r.steps?'\n\nMethod: '+r.steps:''),r)}
+document.getElementById('f').onsubmit=e=>{e.preventDefault();const t=q.value;q.value='';ask(t)};
+SUG.forEach(s=>{const b=document.createElement('button');b.type='button';b.textContent=s;b.onclick=()=>ask(s);document.getElementById('chips').appendChild(b)});
+add('a','Hello. I can calculate (atmosphere, shocks, expansion fans, wave drag, turbojet cycle, range, unit conversions, arithmetic) and answer questions about this study. Pick an example below or type your own.');
+Promise.all([fetch('assistant_kb.json').then(r=>r.json()),fetch('data/parts_db.json').then(r=>r.json())]).then(([kb,parts])=>{ctx={kb,parts,ix:TEFA.index(kb)}}).catch(()=>add('a','Could not load the project data files. Open this page through the website (or a local web server), not as a bare file.'));
+</script></body></html>

@@ -1,0 +1,100 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{amsmath,amssymb,graphicx,booktabs,siunitx,hyperref,caption,microtype}
+\input{results_macros}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black,citecolor=blue!50!black}
+\title{Conceptual Design of a Twin-Engine Supersonic Fighter Family:\\ Air-Superiority, Multirole and Stealth-Shaped Variants}
+\author{Kiran Kumar Nayak\\ \small Department of Mechanical Engineering, Parala Maharaja Engineering College, Berhampur, Odisha}
+\date{December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This paper documents a conceptual-design study of three \emph{original} twin-engine, Sukhoi-class supersonic fighters sharing one parametric toolchain: an air-superiority variant (TEF-A), a multirole strike variant (TEF-M) and a stealth-shaped variant (TEF-S). Each aircraft is generated as a three-dimensional shape; the same shape drives a vortex-lattice lift model, a component drag build-up, an \emph{area-rule wave-drag} calculation by Mach cuts, a physical-optics radar-signature estimate and a weight and inertia build-up. A mixed-flow afterburning turbofan cycle with an inlet shock model supplies thrust. Mission sizing, constraint analysis, energy-manoeuvrability, linear stability modes with a fly-by-wire LQR loop, and wing-box bending complete the loop. The sized aircraft have maximum take-off masses of \AMTOW, \MMTOW{} and \SMTOW\,t and maximum Mach numbers of \AMmax, \MMmax{} and \SMmax{} at 11\,km. All inputs are assumptions of a screening study; no proprietary data of any manufacturer is used, and the results compare configurations rather than predict a real aircraft.
+\end{abstract}
+
+\section{Scope and honesty statement}
+The aim is a complete, reproducible \emph{conceptual} design chain, from geometry to performance, for a class of aircraft similar in layout to well-known twin-engine fighters. The configurations are original. Reference masses, engine thrust classes and wing loadings are chosen from publicly known \emph{class} ranges, not from any manufacturer's data, and no claim is made that the tool reproduces a real aircraft. Every model is a textbook or screening method (Raymer, Mattingly, Roskam, Katz and Plotkin, Anderson); where an input is an assumption this is stated, and Section~\ref{sec:limits} lists the limits.
+
+\section{Configuration}
+All three aircraft are defined by parametric cross-section lofts (superellipses) for the body and nacelles, and by sectioned thin-airfoil surfaces for wing, tails and canards. The body is a blended wing-body with a flattened centre fuselage, two engine nacelles and twin fins. TEF-A uses a cranked wing with a leading-edge extension and twin fins; TEF-M adds close-coupled canards, a larger wing and thrust-vectoring nozzles; TEF-S uses a larger diamond-like wing, a chined forebody, canted fins and no external stores. Fig.~\ref{fig:layout} shows the three views.
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig01_layout.png}\caption{Three-view layouts of the three variants.}\label{fig:layout}\end{figure}
+Because each part has an exact inside test, the same description yields the render mesh, the occupied-volume grid for the area rule, wetted areas (wetted area of TEF-A: \AWet\,m$^2$, enclosed volume \AVol\,m$^3$) and the surfaces used by the vortex lattice.
+
+\begin{table}[ht]\centering\small\input{table_main}\caption{Sized aircraft (performance at 85\,\% MTOW unless stated).}\label{tab:main}\end{table}
+
+\section{Aerodynamics}
+\subsection{Lift and induced drag}
+Wing, tails and canards are modelled with a vortex-lattice method (horseshoe vortices, bound segment at the quarter chord, control point at three quarters, flat wake). Induced drag is evaluated in the Trefftz plane. The method is checked in the test suite against Helmbold's lift-curve slope and an elliptic-loading efficiency for a rectangular wing ($A\!=\!8$: error below 8\,\% in $C_{L\alpha}$, $e\approx 0.99$). The lift-curve slope is scaled with Mach number by a DATCOM-type correction subsonically and linear supersonic theory above $M=1.2$, with a blend between. The induced-drag factor is $K=1.25\,\max(K_\mathrm{VLM},1/(0.95\pi A))$ to account for viscous and leading-edge-suction losses, giving $e_\mathrm{eff}\approx\AEeff$.
+
+At high angle of attack the normal-force curve follows the Polhamus leading-edge suction analogy,
+\begin{equation}
+C_L = K_p\sin\alpha\cos^2\alpha + K_v\cos\alpha\sin^2\alpha,
+\end{equation}
+with $K_p=C_{L\alpha}(M)$ and an assumed $K_v$ of 2.2--2.8, reduced by an empirical separation factor beyond $12^\circ$ (Fig.~\ref{fig:lift}).
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig04_lift.png}\caption{Lift curves with vortex lift, VLM spanwise loading and lift-curve slope versus Mach number.}\label{fig:lift}\end{figure}
+
+\subsection{Friction and form drag}
+Zero-lift friction drag is summed over components with the compressible turbulent flat-plate coefficient, form factors from Raymer and a 5\,\% leakage and protuberance allowance; the total is scaled by 1.08 for trim, gaps and installation. External stores add a constant increment (zero for the clean TEF-S).
+
+\subsection{Wave drag by the area rule}
+Volume wave drag is computed on the actual three-dimensional shape. For a roll angle $\phi$ the occupied volume is sliced by planes $s=x-\beta(y\cos\phi+z\sin\phi)$, $\beta=\sqrt{M^2-1}$, giving an equivalent-body area distribution $A_\phi(s)$ of length $\ell$. With $s=\tfrac{\ell}{2}(1-\cos\theta)$ and $A(\theta)=\sum_n A_n\sin n\theta$, the von K\'arm\'an integral reduces to
+\begin{equation}
+\frac{D_w}{q}=\frac{6\pi}{\ell^2}\sum_n nA_n^2,\qquad C_{D,w}(M)=\frac{1}{S}\,\frac{1}{\pi}\int_0^{\pi}\frac{D_w(\phi)}{q}\,d\phi .
+\end{equation}
+The constant is verified against the Sears--Haack body ($D_w/q=128V^2/\pi\ell^4$, agreement within 2\,\% in the test suite). The result is largely insensitive to the voxel and bin sizes used (changing the bin from 0.05 to 0.4\,m moves $C_{D,w}$ at $M\!=\!1$ by 7\,\%). Below $M=1$ the drag rise follows the Korn relation scaled to the $M\!=\!1$ value. At $M=1$ the TEF-A, TEF-M and TEF-S shapes give $C_{D,w}=\ACdw$, \MCdw{} and \SCdw. TEF-S has the lowest coefficient mostly because it is normalised by the largest reference area; the wave-drag areas $D_w/q$ are 1.27, 1.42 and 1.34\,m$^2$ and differ much less (Fig.~\ref{fig:wave}).
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig02_wave_drag.png}\caption{Wave drag versus Mach number, area distributions (with a Sears--Haack body of equal volume) and zero-lift drag.}\label{fig:wave}\end{figure}
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig03_drag.png}\caption{Lift-to-drag ratio, drag polars and wetted-area distribution.}\label{fig:drag}\end{figure}
+
+\section{Propulsion}
+Each aircraft has two mixed-flow afterburning low-bypass turbofans. The on-design parametric cycle (Mattingly) uses a fan, compressor, burner, turbine, mixer, afterburner and convergent--divergent nozzle with textbook efficiencies. Total temperature at compressor exit is limited, which reduces the compressor pressure ratio and corrected flow at high flight Mach numbers; corrected mass flow scales with $p_{t2}/\sqrt{T_{t2}}$. Installation takes 3\,\% of thrust plus 5\,\% per unit Mach above 1. The engine is calibrated to the thrust class of each variant (122, 142 and 155\,kN). The inlet recovery follows MIL-E-5008B; an oblique-shock model of a three-ramp external-compression inlet (validated against the tabulated oblique-shock solution) shows what a real inlet can achieve (Fig.~\ref{fig:engine}). TEF-S carries an additional 3\,\% duct loss for its curved inlet.
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig05_engine.png}\caption{Engine thrust and fuel consumption, inlet recovery and thrust lapse.}\label{fig:engine}\end{figure}
+
+\section{Weights and sizing}
+Component masses use Raymer-type fighter equations for wing and fuselage (scaled for partly composite structure), area densities for the tails and canards, and fractions of take-off mass for gear, controls, electrical and miscellaneous systems; engines are installed at 1.15 times bare mass; TEF-S carries a 4\,\% structural penalty plus 260\,kg for absorber treatment and bay doors; a 3\,\% growth margin is included. Take-off mass is found by iterating a mission (warm-up and take-off, climb, subsonic cruise, afterburner combat, return, 20\,min loiter, landing, with a 900\,km radius for all three variants; TEF-S includes a 250\,km supercruise leg at Mach 1.6) in which fuel is integrated with the engine and drag models. The result is $W_0=\AMTOW$, \MMTOW{} and \SMTOW\,t with empty-mass fractions \AWeW, \MWeW{} and \SWeW\ (Fig.~\ref{fig:weights}). Fig.~\ref{fig:cons} shows the constraint diagram with the design points.
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig09_weights_mission.png}\caption{Empty-mass build-up and mission fuel per segment.}\label{fig:weights}\end{figure}
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig06_constraints.png}\caption{Constraint diagram (sustained turn, supersonic dash, climb rate, ceiling and, for TEF-S, supercruise) with the design points.}\label{fig:cons}\end{figure}
+
+\section{Performance}
+Specific excess power $P_s=V(T-D)/W$ over Mach and altitude gives the flight envelope (Fig.~\ref{fig:env}); the zero contour at 1\,g defines maximum Mach (\AMmax, \MMmax, \SMmax{} at 11\,km, 85\,\% MTOW) and the ceiling (\ACeil, \MCeil, \SCeil\,km for $P_s\ge5$\,m/s). Sustained load factor at M\,0.9 and 5\,km is \ANsus, \MNsus{} and \SNsus\,g (\ARate, \MRate{} and \SRate\,deg/s). TEF-M is heavily loaded with stores and so cannot sustain such turns. The dry-thrust (supercruise) Mach number at 12\,km is \ASuper, \MSuper{} and \SSuper{} for the three variants. Take-off ground rolls are \ATO, \MTO{} and \STO\,m. Fig.~\ref{fig:turn} shows turn capability and the V--n diagram.
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig07_envelope.png}\caption{Specific excess power maps (1\,g, afterburner, 85\,\% MTOW). Black: $P_s=0$.}\label{fig:env}\end{figure}
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig08_turn_vn.png}\caption{Load factor and turn rate versus Mach number at 5\,km, and the sea-level V--n diagram.}\label{fig:turn}\end{figure}
+
+\section{Stability and control}
+Static margin is computed from the VLM neutral point, corrected for the destabilising fuselage by Munk's slender-body term, and the centre of gravity from the component build-up. The aircraft are deliberately unstable subsonically (static margins \ASM, \MSM{} and \SSM\,\% MAC), with an assumed aft shift of the aerodynamic centre of $0.2\bar c$ between Mach 0.9 and 1.6 (Fig.~\ref{fig:stab}). Inertias are estimated from the component positions. Longitudinal derivatives follow tail-volume relations, lateral ones DATCOM-type approximations. The linear longitudinal model has an unstable real pole (time to double about 0.5\,s) in addition to the short-period root; the Dutch-roll mode is lightly damped ($\zeta\approx0.1$), as is typical of a fighter without a yaw damper. A fly-by-wire pitch controller on $[\alpha,q,\delta]$ with a 40\,ms actuator lag is designed by LQR and stabilises all three aircraft (Fig.~\ref{fig:fbw}). The control-surface demand for a $5^\circ$ command is moderate. These results show that the configurations are \emph{controllable with feedback}; they say nothing about actuator rate limits, structural-mode filtering or flight-control law certification.
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig10_stability.png}\caption{Static margin, centre-of-gravity envelope and directional departure parameter.}\label{fig:stab}\end{figure}
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig11_fbw.png}\caption{Short-period poles with and without the LQR loop, and a 5$^\circ$ angle-of-attack step.}\label{fig:fbw}\end{figure}
+
+\section{Wing structure}
+Using the VLM spanwise load at the ultimate load factor, minus inertia relief from wing mass and wing fuel, shear and bending moment are integrated along the span. Two skins carry the bending moment in a single-cell box of 45\,\% chord width and 84\,\% of local thickness; the skin thickness follows from an allowable stress of 430\,MPa (Al--Li). Box masses are \ABox, \MBox{} and \SBox\,kg after a 1.55 factor for webs, ribs, stringers and joints, and the tip deflection at limit load is \ADefl, \MDefl{} and \SDefl\,\% of semispan (Fig.~\ref{fig:wing}). Aeroelastic divergence and flutter are not assessed here.
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig12_wing_box.png}\caption{Wing-box loads, required skin thickness and deflection.}\label{fig:wing}\end{figure}
+
+\section{Radar signature (indicative)}
+A physical-optics sum with the exact phase integral over every mesh triangle, $\sigma=(k^2/\pi)\left|\sum_i(\hat k\cdot\hat n_i)\int_{T_i}e^{j2k\hat k\cdot r}dS\right|^2$, is evaluated at 10\,GHz in the azimuth plane. The implementation reproduces $\pi a^2$ for a sphere within 5\,\%. Cavities (inlet ducts, engine faces), shadowing, edge diffraction, antennas and absorber are \emph{not} modelled, so absolute levels are optimistic in the nose sector and the lobes are artefacts of flat panels. The nose-sector mean is \ARCSn, \MRCSn{} and \SRCSn\,dBsm and the beam sector \ARCSb, \MRCSb{} and \SRCSb\,dBsm (Fig.~\ref{fig:rcs}). The only visible benefit for TEF-S comes from its canted fins; these loft shapes do not have the faceting, edge alignment or inlet shaping of a real low-observable design, so this study does \emph{not} support a claim that TEF-S is stealthy.
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth]{fig13_rcs.png}\caption{Indicative azimuth RCS (10\,GHz).}\label{fig:rcs}\end{figure}
+
+\section{CAD model and assembly}
+Each aircraft is also modelled as a boundary-representation CAD assembly (CadQuery/OpenCascade) of 111--123 separate solids in the default configuration (168--184 including all option alternatives).
+Fuselage, nacelle, wing, tail and canopy skins are hollow shells with 3--8\,mm walls lofted through the same section data as the analysis model; frames, spars, ribs, keel, engine modules (fan, compressor, combustor, turbine, afterburner, nozzle), intake ducts and ramps, tanks, avionics bays, seats, landing gear, pylons and stores are separate bodies.
+Eleven slots offer alternatives for the radome, antenna, canopy/cockpit, nozzle, inlet ramps, wingtip, fin tip, tail cone, trailing-edge layout, gear and weapon load-out.
+Outputs are STEP (named, coloured assembly and individual parts), STL, GLB, a bill of materials, and for each aircraft one fused full-body outer-mould-line solid (valid in OpenCascade; 80.2, 95.0 and 80.6\,m$^3$ for TEF-A, -M and -S).
+The default-configuration CAD masses are 11.3, 13.9 and 12.1\,t including stores but no fuel. They are computed from solid volumes and stated densities, with fixed values for engines, systems and stores and fill factors for solid placeholder parts, so they are lower than the sizing-model empty weights: the CAD omits fasteners, wiring, hydraulics, coatings and many small systems.
+The CAD is a presentation and packaging model; the nozzle, ducts and gear are indicative shapes and were not used for the aerodynamic or performance results.
+
+\section{Verification and limitations}\label{sec:limits}
+The test suite (10 tests) checks the standard atmosphere, the area-rule integral against Sears--Haack, the VLM against Helmbold and an elliptic loading, the oblique-shock solution, engine calibration and monotonicity, the physical-optics sphere, geometry, converged sizing, performance bounds, and the sign of the open- and closed-loop poles. Limitations: (i) no CFD or wind-tunnel data, so drag, lift-curve slope and vortex-lift constants are judgement-calibrated; (ii) the engine has no component maps; (iii) weights are statistical; (iv) stability derivatives are semi-empirical and use no control-surface hinge data; (v) no aeroelasticity; (vi) the radar model is indicative only; (vii) mission rules are simplified and fuel volume is not checked against tank geometry. All reported digits are therefore indicative.
+
+\section{Conclusion}
+A single parametric three-dimensional description, a vortex-lattice and Mach-cut area-rule aerodynamic model, a turbofan cycle and a statistical weight model suffice to size and compare three distinct supersonic fighter concepts within one toolchain, and to expose the main design trades: stores drag and mass for the strike variant, supercruise capability and lower wave drag for the cleaner variant, and the dependence of all three on fly-by-wire stabilisation. Replacing the judgement-calibrated pieces (drag, engine deck, inertia) with higher-fidelity data is the natural next step.
+
+\begin{thebibliography}{9}
+\bibitem{raymer} D.~P. Raymer, \emph{Aircraft Design: A Conceptual Approach}, AIAA.
+\bibitem{mattingly} J.~D. Mattingly, \emph{Elements of Propulsion: Gas Turbines and Rockets}, AIAA.
+\bibitem{katz} J.~Katz and A.~Plotkin, \emph{Low-Speed Aerodynamics}, Cambridge University Press.
+\bibitem{polhamus} E.~C. Polhamus, ``A concept of the vortex lift of sharp-edge delta wings based on a leading-edge-suction analogy,'' NASA TN D-3767, 1966.
+\bibitem{hayes} W.~D. Hayes, ``Linearized supersonic flow,'' 1947; see also R.~T. Jones, ``Theoretical determination of the minimum drag of airfoils at supersonic speeds,'' and Ashley and Landahl, \emph{Aerodynamics of Wings and Bodies}.
+\bibitem{roskam} J.~Roskam, \emph{Airplane Design} and \emph{Airplane Flight Dynamics and Automatic Flight Controls}, DARcorporation.
+\bibitem{stevens} B.~L. Stevens, F.~L. Lewis and E.~N. Johnson, \emph{Aircraft Control and Simulation}, Wiley.
+\bibitem{knott} E.~F. Knott, J.~F. Shaeffer and M.~T. Tuley, \emph{Radar Cross Section}, SciTech.
+\end{thebibliography}
+\end{document}

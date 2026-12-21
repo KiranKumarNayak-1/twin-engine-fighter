@@ -1,0 +1,7 @@
+#!/bin/sh
+# TEF-S external-flow Euler case (rhoCentralFoam). GENERATED, NOT RUN. Needs OpenFOAM (v2306+ or .org v10+).
+# The aircraft STL is in millimetres with x aft; place it in constant/triSurface/aircraft.stl in metres:
+#   surfaceTransformPoints -scale '(0.001 0.001 0.001)' cad/TEF-S/TEF-S_full_body_OML.stl constant/triSurface/aircraft.stl
+# Free stream: M = 0.90 at 5 km  (V = 288.5 m/s, T = 255.65 K, p = 54020 Pa).  Flow along +x (nose at x = 0).
+# For angle of attack, rotate the STL (surfaceTransformPoints -rollPitchYaw) rather than the free stream.
+blockMesh && snappyHexMesh -overwrite && rhoCentralFoam

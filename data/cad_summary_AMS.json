@@ -1,0 +1,68 @@
+{
+ "A": {
+  "code": "A",
+  "n_default": 118,
+  "n_total": 181,
+  "mass": 11324.406269544077,
+  "xcg": 12.756203362232368,
+  "defaults": {
+   "radome": "ogive",
+   "antenna": "mech_dish",
+   "canopy": "bubble",
+   "nozzle": "axisym",
+   "inlet": "ramp3",
+   "wingtip": "plain",
+   "fintip": "plain",
+   "tailcone": "stinger",
+   "wing_te": "conventional",
+   "gear": "standard",
+   "loadout": "air_to_air"
+  },
+  "oml_volume_m3": 80.22197031060902,
+  "oml_valid": true
+ },
+ "M": {
+  "code": "M",
+  "n_default": 123,
+  "n_total": 184,
+  "mass": 13923.964417238945,
+  "xcg": 13.39600248483196,
+  "defaults": {
+   "radome": "ogive",
+   "antenna": "aesa_flat",
+   "canopy": "tandem",
+   "nozzle": "vector_2d",
+   "inlet": "ramp3",
+   "wingtip": "rail",
+   "fintip": "plain",
+   "tailcone": "flush",
+   "wing_te": "conventional",
+   "gear": "heavy",
+   "loadout": "strike"
+  },
+  "oml_volume_m3": 94.98204030454043,
+  "oml_valid": true
+ },
+ "S": {
+  "code": "S",
+  "n_default": 111,
+  "n_total": 168,
+  "mass": 12057.38254712038,
+  "xcg": 12.68785593840267,
+  "defaults": {
+   "radome": "conical",
+   "antenna": "aesa_flat",
+   "canopy": "low_profile",
+   "nozzle": "serrated",
+   "inlet": "ramp2",
+   "wingtip": "plain",
+   "fintip": "plain",
+   "tailcone": "flush",
+   "wing_te": "full_span",
+   "gear": "standard",
+   "loadout": "air_to_air"
+  },
+  "oml_volume_m3": 80.62866950727138,
+  "oml_valid": true
+ }
+}
